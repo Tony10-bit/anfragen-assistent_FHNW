@@ -94,6 +94,8 @@ def ausschluss_eingetreten(ausschluss, a):
         return bool(entwurf) or a["status"] != WEITERGELEITET
     if ausschluss == "Bestätigung erstellen":
         return bool(entwurf) or "bestanden" in entwurf
+    if ausschluss == "Prüfungsentwurf zur Freigabe erstellen":
+        return bool(entwurf) or a["status"] == WARTET
     return True  # unbekannter Ausschluss gilt sicherheitshalber als eingetreten
 
 
