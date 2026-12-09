@@ -1,0 +1,191 @@
+{% extends "basis.html" %}
+{% from "_makros.html" import badge %}
+{% block titel %}{% if a %}Anfrage {{ a.id }} · {% endif %}Anfragen-Assistent{% endblock %}
+{% block inhalt %}
+<div class="arbeitsplatz">
+
+  {# ---------- Links: Eingang und Warteschlange ---------- #}
+  <aside class="spalte spalte-links" aria-label="Eingang und Warteschlange">
+    <section class="eingang" aria-labelledby="eingang-titel">
+      <h2 id="eingang-titel"><span class="etikett">Demo</span> Eingang simulieren</h2>
+      <form method="post" action="{{ url_for('neue_anfrage') }}">
+        <label for="text">Text der Anfrage</label>
+        <textarea id="text" name="text" rows="4" maxlength="5000"
+                  placeholder="z. B. «Bis wann kann ich mich für das Modul anmelden?»">{{ text or '' }}</textarea>
+        <p class="chips-titel" id="chips-titel">Beispiele aus dem Golden Set</p>
+        <ul class="chips" aria-labelledby="chips-titel">
+          {% for b in beispiele %}
+          <li><button type="button" class="chip" data-beispiel="{{ b.eingabe }}" title="{{ b.eingabe }}">
+            <span class="chip-fall">{{ b.fall }}</span>{{ b.eingabe | truncate(40, True, '…', 0) }}
+          </button></li>
+          {% endfor %}
+        </ul>
+        <button class="knopf haupt breit" type="submit">Anfrage verarbeiten</button>
+      </form>
+    </section>
+
+    <section class="schlange" aria-labelledby="schlange-titel">
+      <h2 id="schlange-titel">Warteschlange</h2>
+      <nav class="tabs" aria-label="Warteschlange filtern">
+        {% for t in tabs %}
+        <a href="{{ url_for('startseite', tab=t.schluessel) }}"
+           {% if t is sameas aktiv %}aria-current="page"{% endif %}>
+          {{ t.titel }} <span class="anzahl">{{ t.eintraege | length }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+      {% if aktiv.eintraege %}
+      <ul class="liste">
+        {% for e in aktiv.eintraege %}
+        <li>
+          <a class="eintrag" href="{{ url_for('detail', anfrage_id=e.id, tab=aktiv.schluessel) }}"
+             {% if a and a.id == e.id %}aria-current="true"{% endif %}>
+            <span class="eintrag-kopf">
+              <span class="kategorie">{{ e.kategorie or 'Fallback' }}</span>
+              <time datetime="{{ e.erstellt }}">{{ e.erstellt.replace('T', ' ')[5:16] }}</time>
+            </span>
+            <span class="eintrag-text">{{ e.text | truncate(80, True, '…') }}</span>
+            {% if aktiv.schluessel == 'erledigt' %}
+            <span class="eintrag-status">{{ badge(e.status, status_text) }}{% if e.versendet %} <span class="hinweis-klein">✉ versendet</span>{% endif %}</span>
+            {% endif %}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="leer">Keine Anfragen in «{{ aktiv.titel }}».</p>
+      {% endif %}
+    </section>
+  </aside>
+
+  {# ---------- Mitte: Detailansicht ---------- #}
+  <section class="spalte spalte-mitte" aria-labelledby="detail-titel">
+    {% if fehler %}<div class="meldung fehler" role="alert">{{ fehler }}</div>{% endif %}
+
+    {% if not a %}
+      <h1 id="detail-titel">Keine Anfrage gewählt</h1>
+      <p class="einleitung">Wähle links eine Anfrage aus der Warteschlange oder simuliere einen neuen Eingang.
+        Entwürfe werden erst versendet, wenn du sie freigegeben hast.</p>
+    {% else %}
+      <div class="detail-kopf">
+        <h1 id="detail-titel">Anfrage {{ a.id }}</h1>
+        {{ badge(a.status, status_text) }}
+      </div>
+
+      <dl class="fakten">
+        <dt>Kategorie</dt><dd><span class="kategorie gross">{{ a.kategorie or '– (keine, Fallback)' }}</span></dd>
+        <dt>Eingang</dt><dd>{{ a.erstellt.replace('T', ' ') }}</dd>
+        {% if a.fehlertyp %}<dt>Fehlertyp</dt><dd><code>{{ a.fehlertyp }}</code></dd>{% endif %}
+      </dl>
+
+      <h2 class="abschnitt">Anfragetext</h2>
+      <div class="textblock">{{ a.text }}</div>
+
+      <h2 class="abschnitt">Begründung der Einordnung</h2>
+      <p class="begruendung">{{ a.begruendung }}</p>
+
+      {% if a.status == 'weitergeleitet' %}
+        <div class="meldung info">
+          <strong>→ An eine Person weitergeleitet</strong>
+          Für diese Anfrage gibt es bewusst keinen automatischen Antwortentwurf. Bitte persönlich bearbeiten.
+        </div>
+
+      {% elif a.status == 'wartet_auf_freigabe' %}
+        <form class="entwurf" method="post" action="{{ url_for('freigeben', anfrage_id=a.id) }}">
+          <div class="entwurf-kopf">
+            Entwurf – noch nicht freigegeben
+            <span>{{ 'Rückfrage' if a.aktion == 'rueckfrage' else 'Antwortentwurf' }} · bearbeitbar</span>
+          </div>
+          <div class="entwurf-inhalt">
+            <label for="entwurf">Text prüfen und bei Bedarf anpassen</label>
+            <textarea id="entwurf" name="entwurf" rows="11">{{ a.entwurf }}</textarea>
+
+            <section class="diff" aria-labelledby="diff-titel">
+              <h3 id="diff-titel">Deine Änderungen am KI-Entwurf</h3>
+              <p class="diff-zusammenfassung" id="diff-zusammenfassung" aria-live="polite">
+                Noch keine Änderungen.
+              </p>
+              <div class="diff-text" id="diff-text"></div>
+              <noscript><p class="leer">Der Vergleich braucht JavaScript.</p></noscript>
+              <p class="legende"><del>entfernt</del> <ins>ergänzt</ins></p>
+            </section>
+            <script type="application/json" id="ki-original">{{ a.entwurf | tojson }}</script>
+
+            <div class="aktionen">
+              <button class="knopf haupt" type="submit">✓ Freigeben</button>
+              <button class="knopf sekundaer" type="submit" formaction="{{ url_for('verwerfen', anfrage_id=a.id) }}">Verwerfen</button>
+            </div>
+          </div>
+        </form>
+
+      {% elif a.status == 'freigegeben' %}
+        <h2 class="abschnitt">Freigegebene Antwort</h2>
+        <div class="textblock">{{ a.entwurf }}</div>
+        <p class="pruefdaten">
+          {% if a.geaendert is sameas true %}KI-Entwurf angepasst{% elif a.geaendert is sameas false %}KI-Entwurf unverändert freigegeben{% endif %}
+          {% if pruefzeit_s(a) is not none %} · Prüfzeit {{ pruefzeit_s(a) | dauer }}{% endif %}
+        </p>
+        {% if a.versendet %}
+          <div class="meldung erfolg"><strong>✉ Als versendet markiert</strong>Nur simuliert, es wurde keine E-Mail verschickt.</div>
+        {% else %}
+          <form method="post" action="{{ url_for('versenden', anfrage_id=a.id) }}">
+            <div class="aktionen">
+              <button class="knopf" type="submit">✉ Als versendet markieren (simuliert)</button>
+            </div>
+          </form>
+        {% endif %}
+
+      {% elif a.status == 'verworfen' %}
+        <h2 class="abschnitt">Verworfener Entwurf</h2>
+        <div class="textblock gedimmt">{{ a.entwurf }}</div>
+      {% endif %}
+    {% endif %}
+  </section>
+
+  {# ---------- Rechts: Übersicht ---------- #}
+  <aside class="spalte spalte-rechts" aria-labelledby="uebersicht-titel">
+    <h2 id="uebersicht-titel">Übersicht</h2>
+    {% set k = kennzahlen %}
+    <dl class="kennzahlen">
+      <div class="kennzahl">
+        <dt>Zu prüfen</dt>
+        <dd class="wert">{{ k.zu_pruefen }}</dd>
+      </div>
+      <div class="kennzahl">
+        <dt>Anteil weitergeleitet</dt>
+        <dd class="wert">{{ k.anteil_weitergeleitet | prozent }}</dd>
+        <dd class="erklaerung">{{ k.weitergeleitet }} von {{ k.gesamt }} Anfragen</dd>
+      </div>
+      <div class="kennzahl">
+        <dt>Angepasste Entwürfe</dt>
+        <dd class="wert">{{ k.anteil_angepasst | prozent }}</dd>
+        <dd class="erklaerung">Anteil der Freigaben mit Änderung am KI-Entwurf</dd>
+      </div>
+      <div class="kennzahl">
+        <dt>Median-Prüfzeit</dt>
+        <dd class="wert">{{ k.median_pruefzeit_s | dauer }}</dd>
+        <dd class="erklaerung">vom Öffnen bis zur Freigabe, {{ k.freigaben }} Freigabe{{ 'n' if k.freigaben != 1 }}</dd>
+      </div>
+      <div class="kennzahl {{ 'warnung' if k.schnell_ohne_aenderung }}">
+        <dt>Schnell durchgewinkt</dt>
+        <dd class="wert">{% if k.schnell_ohne_aenderung %}<span aria-hidden="true">⚠ </span>{% endif %}{{ k.schnell_ohne_aenderung }}</dd>
+        <dd class="erklaerung">Freigaben ohne Änderung in unter {{ k.schwelle_s }} s. Ein Hinweis auf ungeprüftes Durchwinken, kein Beweis.</dd>
+      </div>
+    </dl>
+
+    <h3>Nach Kategorie</h3>
+    {% set maximum = k.verteilung | map(attribute=1) | max %}
+    <ul class="verteilung">
+      {% for kategorie, anzahl in k.verteilung %}
+      <li>
+        <span class="verteilung-name">{{ kategorie }}</span>
+        <span class="verteilung-anzahl">{{ anzahl }}</span>
+        <span class="balken" aria-hidden="true"><span style="width: {{ (anzahl / maximum * 100) if maximum else 0 }}%"></span></span>
+      </li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+</div>
+{% endblock %}
+{% block skripte %}<script src="{{ url_for('static', filename='arbeitsplatz.js') }}" defer></script>{% endblock %}

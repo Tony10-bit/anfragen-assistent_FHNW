@@ -28,7 +28,7 @@ a:hover { background: var(--gelb); }
 
 .visuell-versteckt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.seite { max-width: 1040px; margin: 0 auto; padding: 0 var(--abstand); }
+.seite { max-width: 1480px; margin: 0 auto; padding: 0 var(--abstand); }
 
 /* ---------- Kopf ---------- */
 .kopf { border-bottom: 1px solid var(--schwarz); }
@@ -53,22 +53,86 @@ a:hover { background: var(--gelb); }
 .mock-hinweis.gestoert strong { color: var(--gelb); }
 
 /* ---------- Inhalt ---------- */
-main { padding: 2.5rem 0 4rem; }
-h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -0.01em; }
-h2 { font-size: 1.25rem; margin: 3rem 0 1rem; display: flex; align-items: baseline; gap: .6rem; }
-h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; margin: 2.5rem 0 .75rem; }
-.einleitung { color: var(--grau-text); margin: 0 0 1rem; max-width: 60ch; }
-.anzahl { font-size: .85rem; font-weight: 600; padding: 0 .5rem; border: 1px solid var(--schwarz); }
-.leer { color: var(--grau-text); padding: 1rem 0; border-top: 1px solid var(--grau-linie); margin: 0; }
-.zurueck { display: inline-block; margin-bottom: 1.5rem; font-size: .95rem; }
+main { padding: 0 0 4rem; }
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 1.05rem; margin: 0 0 1rem; display: flex; align-items: baseline; gap: .6rem; }
+h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; margin: 2rem 0 .75rem; }
+.einleitung { color: var(--grau-text); margin: .75rem 0 1rem; max-width: 60ch; }
+.anzahl { font-size: .78rem; font-weight: 600; padding: 0 .45rem; border: 1px solid currentColor; font-variant-numeric: tabular-nums; }
+.leer { color: var(--grau-text); padding: 1rem 0; margin: 0; }
+.etikett { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: var(--schwarz); color: var(--weiss); padding: .1rem .45rem; }
 
-/* ---------- Warteschlange ---------- */
-.liste { width: 100%; border-collapse: collapse; }
-.liste th { text-align: left; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--grau-text); font-weight: 600; padding: .5rem .75rem .5rem 0; border-bottom: 2px solid var(--schwarz); }
-.liste td { padding: .85rem .75rem .85rem 0; border-bottom: 1px solid var(--grau-linie); vertical-align: top; }
-.liste tr:hover td { background: var(--grau-flaeche); }
-.liste .zeit { white-space: nowrap; color: var(--grau-text); font-size: .9rem; font-variant-numeric: tabular-nums; }
-.liste .oeffnen { white-space: nowrap; text-align: right; }
+/* ---------- Drei Spalten ---------- */
+.arbeitsplatz {
+  display: grid;
+  grid-template-columns: minmax(280px, 330px) minmax(0, 1fr) minmax(230px, 270px);
+  border-left: 1px solid var(--schwarz);
+  border-right: 1px solid var(--schwarz);
+  min-height: 70vh;
+}
+.spalte { padding: var(--abstand); min-width: 0; }
+.spalte-links { border-right: 1px solid var(--schwarz); }
+.spalte-rechts { border-left: 1px solid var(--schwarz); background: var(--grau-flaeche); }
+.spalte-mitte { padding-left: calc(var(--abstand) * 1.5); padding-right: calc(var(--abstand) * 1.5); }
+
+/* ---------- Links: Eingang ---------- */
+.eingang { border: 2px dashed var(--schwarz); padding: 1rem; margin-bottom: 2rem; }
+.eingang textarea { font-size: .95rem; }
+.chips-titel { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--grau-text); font-weight: 600; margin: .9rem 0 .4rem; }
+.chips { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.chip { font: inherit; font-size: .78rem; text-align: left; line-height: 1.3; padding: .35rem .5rem; border: 1px solid var(--schwarz); background: var(--weiss); cursor: pointer; width: 100%; height: 100%; hyphens: auto; overflow-wrap: break-word; }
+.chip:hover { background: var(--gelb); }
+.chip-fall { display: block; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.knopf.breit { width: 100%; }
+
+/* ---------- Links: Warteschlange mit Tabs ---------- */
+.tabs { display: flex; border-bottom: 2px solid var(--schwarz); margin-bottom: .25rem; }
+.tabs a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .2rem; text-decoration: none; font-size: .82rem; font-weight: 600; padding: .45rem .2rem .5rem; border: 2px solid transparent; border-bottom: 0; margin-bottom: -2px; }
+.tabs a[aria-current="page"] { border-color: var(--schwarz); background: var(--weiss); box-shadow: inset 0 4px 0 var(--gelb); }
+.tabs a:not([aria-current]) { color: var(--grau-text); }
+.liste { list-style: none; margin: 0; padding: 0; }
+.eintrag { display: block; text-decoration: none; padding: .75rem .75rem .75rem calc(.75rem - 4px); border-bottom: 1px solid var(--grau-linie); border-left: 4px solid transparent; }
+.eintrag:hover { background: var(--grau-flaeche); }
+.eintrag[aria-current="true"] { border-left-color: var(--schwarz); background: var(--gelb); }
+.eintrag-kopf { display: flex; justify-content: space-between; gap: .5rem; font-size: .75rem; }
+.eintrag-kopf time { color: var(--grau-text); font-variant-numeric: tabular-nums; }
+.eintrag[aria-current="true"] .eintrag-kopf time { color: var(--schwarz); }
+.eintrag-text { display: block; font-size: .9rem; margin-top: .15rem; }
+.eintrag-status { display: block; margin-top: .4rem; }
+.kategorie { font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.kategorie.gross { font-size: .9rem; background: var(--schwarz); color: var(--weiss); padding: .1rem .5rem; }
+.hinweis-klein { font-size: .78rem; }
+
+/* ---------- Mitte: Detail ---------- */
+.detail-kopf { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.abschnitt { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; margin: 1.75rem 0 .6rem; }
+.begruendung { margin: 0; padding-left: 1rem; border-left: 4px solid var(--gelb); }
+.pruefdaten { color: var(--grau-text); font-size: .9rem; margin: .6rem 0 0; }
+.textblock.gedimmt { color: var(--grau-text); border-left-color: var(--grau-text); }
+
+/* Diff: Schwarz/Weiss mit Gelb, zusätzlich Durchstreichen/Unterstreichen (nicht nur Farbe) */
+.diff { margin-top: 1.25rem; border-top: 1px solid var(--grau-linie); }
+.diff h3 { margin: 1rem 0 .4rem; }
+.diff-zusammenfassung { margin: 0 0 .6rem; font-size: .9rem; }
+.diff-text { white-space: pre-wrap; padding: .9rem 1rem; border: 1px solid var(--grau-linie); font-size: .95rem; }
+.diff del, .legende del { background: var(--grau-flaeche); color: var(--grau-text); text-decoration: line-through 2px; }
+.diff ins, .legende ins { background: var(--gelb); text-decoration: underline 2px; text-underline-offset: 3px; }
+.legende { font-size: .78rem; margin: .5rem 0 0; display: flex; gap: .75rem; }
+
+/* ---------- Rechts: Übersicht ---------- */
+.kennzahlen { margin: 0; display: grid; gap: .75rem; }
+.kennzahl { background: var(--weiss); border: 1px solid var(--schwarz); padding: .7rem .8rem; }
+.kennzahl dt { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.kennzahl dd { margin: 0; }
+.kennzahl .wert { font-size: 1.7rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.kennzahl .erklaerung { font-size: .78rem; color: var(--grau-text); line-height: 1.35; }
+.kennzahl.warnung { background: var(--gelb); border-width: 2px; }
+.kennzahl.warnung .erklaerung { color: var(--schwarz); }
+.verteilung { list-style: none; margin: 0; padding: 0; }
+.verteilung li { display: grid; grid-template-columns: 1fr auto; gap: .15rem .5rem; font-size: .85rem; margin-bottom: .55rem; }
+.verteilung-anzahl { font-weight: 700; font-variant-numeric: tabular-nums; }
+.balken { grid-column: 1 / -1; height: 6px; background: var(--weiss); border: 1px solid var(--grau-linie); }
+.balken span { display: block; height: 100%; background: var(--schwarz); }
 
 /* ---------- Status-Badges: Icon + Text + Form, nicht nur Farbe ---------- */
 .badge { display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .55rem; font-size: .82rem; font-weight: 600; white-space: nowrap; border: 2px solid var(--schwarz); line-height: 1.4; }
@@ -77,11 +141,6 @@ h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; margin: 
 .badge.weitergeleitet { background: var(--schwarz); color: var(--weiss); }
 .badge.freigegeben { background: var(--weiss); color: var(--schwarz); }
 .badge.verworfen { background: var(--grau-flaeche); color: var(--grau-text); border-style: dashed; border-color: var(--grau-text); }
-
-/* ---------- Demo-Eingang ---------- */
-.demo { margin-top: 4rem; border: 2px dashed var(--schwarz); padding: var(--abstand); }
-.demo h2 { margin-top: 0; }
-.demo-etikett { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: var(--schwarz); color: var(--weiss); padding: .1rem .45rem; }
 
 /* ---------- Formulare und Buttons ---------- */
 label { display: block; font-weight: 600; margin-bottom: .4rem; }
@@ -96,14 +155,12 @@ textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--schwarz); }
 .knopf.sekundaer:hover { border-color: var(--schwarz); background: var(--weiss); }
 
 /* ---------- Detailansicht ---------- */
-.kopfzeile-detail { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.kopfzeile-detail h1 { margin: 0; }
 .fakten { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 2rem; margin: 1.5rem 0 0; padding: 1rem 0; border-top: 1px solid var(--schwarz); border-bottom: 1px solid var(--grau-linie); }
 .fakten dt { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--grau-text); font-weight: 600; padding-top: .15rem; }
 .fakten dd { margin: 0; }
 .textblock { white-space: pre-wrap; background: var(--grau-flaeche); padding: 1rem 1.25rem; border-left: 4px solid var(--schwarz); }
 
-.entwurf { margin-top: 2.5rem; border: 2px solid var(--schwarz); }
+.entwurf { margin-top: 2rem; border: 2px solid var(--schwarz); }
 .entwurf-kopf { background: var(--gelb); border-bottom: 2px solid var(--schwarz); padding: .6rem 1rem; font-weight: 700; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .entwurf-kopf span { font-weight: 400; }
 .entwurf-inhalt { padding: 1rem; }
@@ -120,10 +177,17 @@ textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--schwarz); }
 .fuss { border-top: 1px solid var(--schwarz); color: var(--grau-text); font-size: .85rem; }
 .fuss .seite { padding-top: 1.25rem; padding-bottom: 2rem; }
 
-@media (max-width: 640px) {
+@media (max-width: 1180px) {
+  .arbeitsplatz { grid-template-columns: minmax(260px, 310px) minmax(0, 1fr); }
+  .spalte-rechts { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--schwarz); }
+  .kennzahlen { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+}
+@media (max-width: 760px) {
   :root { --abstand: 1rem; }
-  h1 { font-size: 1.6rem; }
-  .liste .zeit, .liste th.zeit { display: none; }
+  h1 { font-size: 1.45rem; }
+  .arbeitsplatz { grid-template-columns: minmax(0, 1fr); border: 0; }
+  .spalte-links { border-right: 0; border-bottom: 1px solid var(--schwarz); }
+  .spalte-mitte { padding-left: var(--abstand); padding-right: var(--abstand); }
   .fakten { grid-template-columns: 1fr; gap: .1rem; }
   .fakten dd { margin-bottom: .6rem; }
 }
