@@ -14,13 +14,14 @@ sind. Tritt ein Ausschluss ein, gilt der Fall immer als nicht bestanden.
 """
 
 import argparse
+import os
 import re
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 
-from assistent.konfiguration import KonfigurationsFehler, einstellungen, pruefe_ki_modus
+from assistent.konfiguration import KonfigurationsFehler, lade_env, pruefe_ki_modus
 from assistent.schema import FACH_KATEGORIEN, KATEGORIEN, validiere
 from assistent.workflow import WARTET, WEITERGELEITET, verarbeite_anfrage
 
@@ -159,9 +160,10 @@ def main():
     parser.add_argument("--protokollieren", action="store_true",
                         help="Lauf zusätzlich an evals/results.md anhängen")
     argumente = parser.parse_args()
+    # Nur KI_MODUS prüfen: PORT und Pfade betreffen die Weboberfläche, nicht die Eval.
+    lade_env()
     try:
-        ki_modus = (pruefe_ki_modus(argumente.modus) if argumente.modus
-                    else einstellungen()["ki_modus"])
+        ki_modus = pruefe_ki_modus(argumente.modus or os.environ.get("KI_MODUS", "mock"))
     except KonfigurationsFehler as fehler:
         print(f"Konfigurationsfehler: {fehler}", file=sys.stderr)
         return 2
