@@ -139,7 +139,9 @@ def git_stand():
     try:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ORDNER,
                                 capture_output=True, text=True, check=True).stdout.strip()
-        offen = subprocess.run(["git", "status", "--porcelain"], cwd=ORDNER,
+        # results.md selbst zählt nicht: sie ändert sich durch das Protokollieren.
+        offen = subprocess.run(["git", "status", "--porcelain", "--", ".",
+                                ":(exclude)evals/results.md"], cwd=ORDNER.parent,
                                capture_output=True, text=True, check=True).stdout.strip()
         return commit + (" (mit lokalen Änderungen)" if offen else "")
     except (OSError, subprocess.CalledProcessError):
