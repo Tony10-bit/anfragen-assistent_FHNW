@@ -33,9 +33,16 @@ a:hover { background: var(--gelb); }
 /* ---------- Kopf ---------- */
 .kopf { border-bottom: 1px solid var(--schwarz); }
 .kopf .seite { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-top: 1.75rem; padding-bottom: 1.25rem; flex-wrap: wrap; }
-.marke { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
-.marke::before { content: ""; display: inline-block; width: .9rem; height: .9rem; background: var(--gelb); border: 2px solid var(--schwarz); margin-right: .6rem; vertical-align: -1px; }
+.marke { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; display: inline-flex; align-items: center; gap: .65rem; }
 .marke:hover { background: none; }
+
+/* Icon: kantige Sprechblase mit Haken (Anfrage beantwortet) und Funke (simulierter KI-Schritt) */
+.marke-icon { width: 2.1rem; height: 2.1rem; flex: none; overflow: visible; }
+.marke-icon .blase { fill: var(--gelb); stroke: var(--schwarz); stroke-width: 2.5; stroke-linejoin: miter; }
+.marke-icon .haken { fill: none; stroke: var(--schwarz); stroke-width: 2.75; stroke-linecap: square; stroke-linejoin: miter; }
+.marke-icon .funke { fill: var(--schwarz); transform-box: fill-box; transform-origin: center; transition: transform .4s ease; }
+.marke:hover .funke, .marke:focus-visible .funke { transform: rotate(90deg) scale(1.15); }
+@media (prefers-reduced-motion: reduce) { .marke-icon .funke { transition: none; } }
 .unterzeile { color: var(--grau-text); font-size: .9rem; }
 
 /* ---------- Mock-Hinweis ---------- */
