@@ -17,19 +17,19 @@
         </svg>
         Anfragen-Assistent
       </a>
-      <span class="unterzeile">Studienadministration · Ansicht für Mitarbeitende</span>
+      <div class="kopf-info">
+        <span class="unterzeile">Studienadministration · Ansicht für Mitarbeitende</span>
+        {# Mock-Hinweis: eine Zeile, immer sichtbar #}
+        <p class="mock-zeile {{ 'gestoert' if ki_modus != 'mock' }}" role="note">
+          {% if ki_modus == 'mock' %}
+            <span class="label-simuliert">Simuliert</span> KI-Schritt ist ein regelbasierter Mock, kein Sprachmodell.
+          {% else %}
+            <span class="label-simuliert">KI_MODUS = {{ ki_modus }}</span> KI-Schritt absichtlich gestört, Anfragen werden weitergeleitet.
+          {% endif %}
+        </p>
+      </div>
     </div>
   </header>
-
-  <div class="mock-hinweis {{ 'gestoert' if ki_modus != 'mock' }}" role="note">
-    <div class="seite">
-      {% if ki_modus == 'mock' %}
-        <strong>KI-Schritt simuliert</strong>Einordnung und Entwürfe stammen von einem regelbasierten Mock, nicht von einem Sprachmodell.
-      {% else %}
-        <strong>KI_MODUS = {{ ki_modus }}</strong>Der KI-Schritt ist absichtlich gestört. Neue Anfragen werden an eine Person weitergeleitet.
-      {% endif %}
-    </div>
-  </div>
 
   <main>
     <div class="seite">

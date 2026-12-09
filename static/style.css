@@ -32,7 +32,8 @@ a:hover { background: var(--gelb); }
 
 /* ---------- Kopf ---------- */
 .kopf { border-bottom: 1px solid var(--schwarz); }
-.kopf .seite { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-top: 1.75rem; padding-bottom: 1.25rem; flex-wrap: wrap; }
+.kopf .seite { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.25rem; padding-bottom: 1rem; flex-wrap: wrap; }
+.kopf-info { display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; text-align: right; }
 .marke { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; display: inline-flex; align-items: center; gap: .65rem; }
 .marke:hover { background: none; }
 
@@ -45,12 +46,12 @@ a:hover { background: var(--gelb); }
 @media (prefers-reduced-motion: reduce) { .marke-icon .funke { transition: none; } }
 .unterzeile { color: var(--grau-text); font-size: .9rem; }
 
-/* ---------- Mock-Hinweis ---------- */
-.mock-hinweis { background: var(--gelb); border-bottom: 1px solid var(--schwarz); }
-.mock-hinweis .seite { padding-top: .7rem; padding-bottom: .7rem; font-size: .95rem; }
-.mock-hinweis strong { text-transform: uppercase; letter-spacing: .04em; font-size: .85rem; margin-right: .5rem; }
-.mock-hinweis.gestoert { background: var(--schwarz); color: var(--weiss); }
-.mock-hinweis.gestoert strong { color: var(--gelb); }
+/* ---------- Mock-Hinweis: eine Zeile im Kopf, Label beim Entwurf ---------- */
+.mock-zeile { margin: 0; font-size: .8rem; color: var(--grau-text); }
+.label-simuliert { display: inline-block; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; line-height: 1.3; padding: .05rem .4rem; border: 1px solid var(--schwarz); background: var(--gelb); color: var(--schwarz); vertical-align: 1px; }
+.mock-zeile.gestoert { color: var(--schwarz); font-weight: 600; }
+.mock-zeile.gestoert .label-simuliert { background: var(--schwarz); color: var(--gelb); }
+.entwurf-kopf .label-simuliert { background: var(--weiss); font-weight: 700; margin-left: .5rem; }
 
 /* ---------- Inhalt ---------- */
 main { padding: 0 0 4rem; }
@@ -185,6 +186,7 @@ textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--schwarz); }
 @media (max-width: 760px) {
   :root { --abstand: 1rem; }
   h1 { font-size: 1.45rem; }
+  .kopf-info { align-items: flex-start; text-align: left; }
   .arbeitsplatz { grid-template-columns: minmax(0, 1fr); border: 0; }
   .spalte-links { border-right: 0; border-bottom: 1px solid var(--schwarz); }
   .spalte-mitte { padding-left: var(--abstand); padding-right: var(--abstand); }
