@@ -1,0 +1,25 @@
+{% extends "basis.html" %}
+{% block inhalt %}
+<h2>Neue Anfrage</h2>
+<form method="post" action="{{ url_for('neue_anfrage') }}">
+  <textarea name="text" rows="4" maxlength="5000" placeholder="z. B. «Bis wann kann ich mich für das Modul anmelden?»">{{ text or '' }}</textarea>
+  <p><button class="primaer" type="submit">Anfrage verarbeiten</button></p>
+</form>
+
+<h2>Anfragen</h2>
+{% if anfragen %}
+<table>
+  <tr><th>Eingang</th><th>Anfrage</th><th>Kategorie</th><th>Status</th></tr>
+  {% for a in anfragen %}
+  <tr>
+    <td>{{ a.erstellt.replace('T', ' ') }}</td>
+    <td><a href="{{ url_for('detail', anfrage_id=a.id) }}">{{ a.text | truncate(60) }}</a></td>
+    <td>{{ a.kategorie or '–' }}</td>
+    <td><span class="status {{ a.status }}">{{ status_text[a.status] }}</span>{% if a.versendet %} ✉︎{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>Noch keine Anfragen.</p>
+{% endif %}
+{% endblock %}

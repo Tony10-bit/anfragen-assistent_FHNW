@@ -2,9 +2,9 @@
 ## Projekt
 Anfragen-Assistent für eine Studienadministration. Das System verwendet nur fiktive Daten.
 ## Befehle
-- Starten: [BEFEHL]
-- Testen: [BEFEHL]
-- Evals ausführen: [BEFEHL]
+- Starten: `.venv/bin/python app.py` (http://127.0.0.1:5001)
+- Testen: `.venv/bin/python -m pytest`
+- Evals ausführen: `.venv/bin/python -m evals.run_evals`
 ## Arbeitsweise
 - Lies zuerst README und relevante Dateien.
 - Nenne vor grösseren Änderungen Annahmen und Plan.
