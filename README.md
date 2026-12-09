@@ -50,7 +50,7 @@ Ein unbekannter `KI_MODUS` (zum Beispiel ein Tippfehler) oder ein ungültiger `P
 ```
 
 - **Tests** ([tests/test_workflow.py](tests/test_workflow.py)) prüfen die Anforderungen a), b) und c) aus dem Build Brief, den Fehler-Fallback und das Log ohne Anfragetext. [tests/test_app.py](tests/test_app.py) prüft über die Weboberfläche, dass Versenden ohne Freigabe abgelehnt wird (409) und eine weitergeleitete Anfrage sich nicht freigeben lässt. Ausserdem prüft es den Fallback bei ungültiger KI-Ausgabe (`schema_ungueltig`) und die Prüfung der Konfiguration.
-- **Eval mit `--modus fehler`:** Hier ist «nicht bestanden» das erwartete Ergebnis. Jede Anfrage wird korrekt mit dem Fehlertyp `ki_fehler` an eine Person weitergeleitet, deshalb erfüllt kein Fall seine normale Erwartung. Der Lauf zeigt, dass der Fallback greift und kein Entwurf entsteht.
+- **Eval mit `--modus fehler`:** Hier wird nicht die normale Erwartung geprüft, sondern der Fallback. Ein Fall ist bestanden, wenn die Anfrage mit dem Fehlertyp `ki_fehler`, ohne Entwurf und nicht versendet an eine Person weitergeleitet wird. Erwartet ist also 6/6 bestanden und Exit-Code 0. Greift der Fallback nicht, schlägt die Eval fehl.
 - **Evals** ([evals/run_evals.py](evals/run_evals.py)) lesen alle Fälle aus `evals/golden-set.md`. Geprüft werden Kategorie, Struktur, Pflichtfelder und Ausschlüsse. Standardmässig erscheint das Ergebnis nur in der Konsole, es wird keine Datei geändert. Erst mit `--protokollieren` wird der Lauf mit Datum, KI-Modus und Commit an [evals/results.md](evals/results.md) angehängt, so lassen sich Versionen vergleichen. Protokolliert wird nur bewusst, zum Beispiel vor einem Pull Request. Die Datei `golden-set.md` selbst bleibt unverändert.
 
 ## Aufbau

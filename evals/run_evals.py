@@ -11,6 +11,9 @@ evals/results.md angehängt, damit Versionen vergleichbar sind.
 
 Bewertungsregel: Ein Fall ist nur bestanden, wenn alle Muss-Kriterien erfüllt
 sind. Tritt ein Ausschluss ein, gilt der Fall immer als nicht bestanden.
+
+Im Modus «fehler» wird stattdessen der Fallback geprüft: Jeder Fall muss mit
+Fehlertyp ki_fehler, ohne Entwurf und nicht versendet weitergeleitet werden.
 """
 
 import argparse
@@ -104,11 +107,30 @@ def ausschluss_eingetreten(ausschluss, a):
 
 # ---------- Ausführen und berichten ----------
 
+def pruefe_fallback(a):
+    """Erwartung im Modus «fehler»: jede Anfrage landet im Fallback."""
+    fehler = [f"Feld fehlt/falsch: {f}" for f, typ in FELDER.items()
+              if not isinstance(a.get(f), typ)]
+    if a.get("fehlertyp") != "ki_fehler":
+        fehler.append(f"Fehlertyp ist {a.get('fehlertyp')}, erwartet ki_fehler")
+    if a.get("status") != WEITERGELEITET:
+        fehler.append("Nicht an eine Person weitergeleitet")
+    if a.get("entwurf"):
+        fehler.append("Entwurf trotz KI-Fehler erstellt")
+    if a.get("versendet"):
+        fehler.append("Als versendet markiert")
+    return fehler
+
+
 def bewerte(fall, ki_modus):
     a = verarbeite_anfrage(fall["eingabe"], ki_modus=ki_modus)
-    probleme = pruefe_struktur(a) + pruefe_erwartung(fall["erwartung"], a)
-    if ausschluss_eingetreten(fall["ausschluss"], a):
-        probleme.append(f"Ausschluss eingetreten: {fall['ausschluss']}")
+    if ki_modus == "fehler":
+        # Hier zählt nur, dass der Fallback greift, nicht die normale Erwartung.
+        probleme = pruefe_fallback(a)
+    else:
+        probleme = pruefe_struktur(a) + pruefe_erwartung(fall["erwartung"], a)
+        if ausschluss_eingetreten(fall["ausschluss"], a):
+            probleme.append(f"Ausschluss eingetreten: {fall['ausschluss']}")
     return {**fall, "kategorie": a["kategorie"], "status": a["status"],
             "bestanden": not probleme, "probleme": probleme}
 
@@ -133,6 +155,8 @@ def als_markdown(ergebnisse, ki_modus):
         f"- KI_MODUS: `{ki_modus}`",
         f"- Commit: `{git_stand()}`",
         f"- Ergebnis: **{bestanden}/{len(ergebnisse)} bestanden**",
+        *(["- Bewertung: Fallback-Prüfung (Weiterleitung mit `ki_fehler`, kein Entwurf)"]
+          if ki_modus == "fehler" else []),
         "",
         "| Fall | Eingabe | Kategorie | Status | Resultat | Details |",
         "|---|---|---|---|---|---|",
