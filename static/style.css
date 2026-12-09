@@ -1,0 +1,122 @@
+/* Anfragen-Assistent – lokales Stylesheet, ohne externe Schriften oder CDNs.
+   Stil: Schwarz/Weiss, Gelb als Akzent, viel Weissraum, kantige Elemente. */
+
+:root {
+  --schwarz: #000;
+  --weiss: #fff;
+  --gelb: #ffe500;       /* Akzent; Schwarz auf Gelb hat sehr hohen Kontrast */
+  --grau-text: #4a4a4a;  /* 8.9:1 auf Weiss */
+  --grau-linie: #d9d9d9;
+  --grau-flaeche: #f4f4f4;
+  --abstand: 1.5rem;
+}
+
+* { box-sizing: border-box; border-radius: 0; }
+
+body {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--schwarz);
+  background: var(--weiss);
+}
+
+a { color: var(--schwarz); text-underline-offset: 3px; }
+a:hover { background: var(--gelb); }
+:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 2px; box-shadow: 0 0 0 6px var(--gelb); }
+
+.visuell-versteckt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.seite { max-width: 1040px; margin: 0 auto; padding: 0 var(--abstand); }
+
+/* ---------- Kopf ---------- */
+.kopf { border-bottom: 1px solid var(--schwarz); }
+.kopf .seite { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-top: 1.75rem; padding-bottom: 1.25rem; flex-wrap: wrap; }
+.marke { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+.marke::before { content: ""; display: inline-block; width: .9rem; height: .9rem; background: var(--gelb); border: 2px solid var(--schwarz); margin-right: .6rem; vertical-align: -1px; }
+.marke:hover { background: none; }
+.unterzeile { color: var(--grau-text); font-size: .9rem; }
+
+/* ---------- Mock-Hinweis ---------- */
+.mock-hinweis { background: var(--gelb); border-bottom: 1px solid var(--schwarz); }
+.mock-hinweis .seite { padding-top: .7rem; padding-bottom: .7rem; font-size: .95rem; }
+.mock-hinweis strong { text-transform: uppercase; letter-spacing: .04em; font-size: .85rem; margin-right: .5rem; }
+.mock-hinweis.gestoert { background: var(--schwarz); color: var(--weiss); }
+.mock-hinweis.gestoert strong { color: var(--gelb); }
+
+/* ---------- Inhalt ---------- */
+main { padding: 2.5rem 0 4rem; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; margin: 3rem 0 1rem; display: flex; align-items: baseline; gap: .6rem; }
+h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; margin: 2.5rem 0 .75rem; }
+.einleitung { color: var(--grau-text); margin: 0 0 1rem; max-width: 60ch; }
+.anzahl { font-size: .85rem; font-weight: 600; padding: 0 .5rem; border: 1px solid var(--schwarz); }
+.leer { color: var(--grau-text); padding: 1rem 0; border-top: 1px solid var(--grau-linie); margin: 0; }
+.zurueck { display: inline-block; margin-bottom: 1.5rem; font-size: .95rem; }
+
+/* ---------- Warteschlange ---------- */
+.liste { width: 100%; border-collapse: collapse; }
+.liste th { text-align: left; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--grau-text); font-weight: 600; padding: .5rem .75rem .5rem 0; border-bottom: 2px solid var(--schwarz); }
+.liste td { padding: .85rem .75rem .85rem 0; border-bottom: 1px solid var(--grau-linie); vertical-align: top; }
+.liste tr:hover td { background: var(--grau-flaeche); }
+.liste .zeit { white-space: nowrap; color: var(--grau-text); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.liste .oeffnen { white-space: nowrap; text-align: right; }
+
+/* ---------- Status-Badges: Icon + Text + Form, nicht nur Farbe ---------- */
+.badge { display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .55rem; font-size: .82rem; font-weight: 600; white-space: nowrap; border: 2px solid var(--schwarz); line-height: 1.4; }
+.badge .icon { font-size: .9em; line-height: 1; }
+.badge.wartet_auf_freigabe { background: var(--gelb); color: var(--schwarz); }
+.badge.weitergeleitet { background: var(--schwarz); color: var(--weiss); }
+.badge.freigegeben { background: var(--weiss); color: var(--schwarz); }
+.badge.verworfen { background: var(--grau-flaeche); color: var(--grau-text); border-style: dashed; border-color: var(--grau-text); }
+
+/* ---------- Demo-Eingang ---------- */
+.demo { margin-top: 4rem; border: 2px dashed var(--schwarz); padding: var(--abstand); }
+.demo h2 { margin-top: 0; }
+.demo-etikett { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: var(--schwarz); color: var(--weiss); padding: .1rem .45rem; }
+
+/* ---------- Formulare und Buttons ---------- */
+label { display: block; font-weight: 600; margin-bottom: .4rem; }
+textarea { width: 100%; font: inherit; padding: .75rem; border: 1px solid var(--schwarz); background: var(--weiss); resize: vertical; }
+textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--schwarz); }
+.aktionen { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; flex-wrap: wrap; }
+.knopf { font: inherit; font-weight: 700; padding: .7rem 1.4rem; border: 2px solid var(--schwarz); cursor: pointer; background: var(--weiss); color: var(--schwarz); }
+.knopf:hover { background: var(--grau-flaeche); }
+.knopf.haupt { background: var(--gelb); }
+.knopf.haupt:hover { background: var(--schwarz); color: var(--gelb); }
+.knopf.sekundaer { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; font-weight: 400; padding-left: .5rem; padding-right: .5rem; }
+.knopf.sekundaer:hover { border-color: var(--schwarz); background: var(--weiss); }
+
+/* ---------- Detailansicht ---------- */
+.kopfzeile-detail { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.kopfzeile-detail h1 { margin: 0; }
+.fakten { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 2rem; margin: 1.5rem 0 0; padding: 1rem 0; border-top: 1px solid var(--schwarz); border-bottom: 1px solid var(--grau-linie); }
+.fakten dt { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--grau-text); font-weight: 600; padding-top: .15rem; }
+.fakten dd { margin: 0; }
+.textblock { white-space: pre-wrap; background: var(--grau-flaeche); padding: 1rem 1.25rem; border-left: 4px solid var(--schwarz); }
+
+.entwurf { margin-top: 2.5rem; border: 2px solid var(--schwarz); }
+.entwurf-kopf { background: var(--gelb); border-bottom: 2px solid var(--schwarz); padding: .6rem 1rem; font-weight: 700; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.entwurf-kopf span { font-weight: 400; }
+.entwurf-inhalt { padding: 1rem; }
+.entwurf textarea { border-color: var(--grau-linie); }
+
+.meldung { margin: 1.5rem 0; padding: 1rem 1.25rem; border: 2px solid var(--schwarz); border-left-width: 8px; }
+.meldung.fehler { border-color: var(--schwarz); background: var(--weiss); }
+.meldung.fehler::before { content: "Fehler: "; font-weight: 700; }
+.meldung.info { background: var(--grau-flaeche); }
+.meldung.erfolg { background: var(--weiss); }
+.meldung strong { display: block; margin-bottom: .25rem; }
+
+/* ---------- Fuss ---------- */
+.fuss { border-top: 1px solid var(--schwarz); color: var(--grau-text); font-size: .85rem; }
+.fuss .seite { padding-top: 1.25rem; padding-bottom: 2rem; }
+
+@media (max-width: 640px) {
+  :root { --abstand: 1rem; }
+  h1 { font-size: 1.6rem; }
+  .liste .zeit, .liste th.zeit { display: none; }
+  .fakten { grid-template-columns: 1fr; gap: .1rem; }
+  .fakten dd { margin-bottom: .6rem; }
+}

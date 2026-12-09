@@ -1,25 +1,52 @@
 {% extends "basis.html" %}
+{% from "_makros.html" import badge %}
+{% block titel %}Warteschlange · Anfragen-Assistent{% endblock %}
 {% block inhalt %}
-<h2>Neue Anfrage</h2>
-<form method="post" action="{{ url_for('neue_anfrage') }}">
-  <textarea name="text" rows="4" maxlength="5000" placeholder="z. B. «Bis wann kann ich mich für das Modul anmelden?»">{{ text or '' }}</textarea>
-  <p><button class="primaer" type="submit">Anfrage verarbeiten</button></p>
-</form>
+<h1>Warteschlange</h1>
+<p class="einleitung">Eingegangene Anfragen nach Status. Entwürfe werden erst versendet, wenn Sie sie freigegeben haben.</p>
 
-<h2>Anfragen</h2>
-{% if anfragen %}
-<table>
-  <tr><th>Eingang</th><th>Anfrage</th><th>Kategorie</th><th>Status</th></tr>
-  {% for a in anfragen %}
-  <tr>
-    <td>{{ a.erstellt.replace('T', ' ') }}</td>
-    <td><a href="{{ url_for('detail', anfrage_id=a.id) }}">{{ a.text | truncate(60) }}</a></td>
-    <td>{{ a.kategorie or '–' }}</td>
-    <td><span class="status {{ a.status }}">{{ status_text[a.status] }}</span>{% if a.versendet %} ✉︎{% endif %}</td>
-  </tr>
-  {% endfor %}
-</table>
-{% else %}
-<p>Noch keine Anfragen.</p>
-{% endif %}
+{% set gruppen = [
+  ('Wartet auf Freigabe', ['wartet_auf_freigabe'], 'Keine Entwürfe offen.'),
+  ('An Person weitergeleitet', ['weitergeleitet'], 'Keine weitergeleiteten Anfragen.'),
+  ('Erledigt', ['freigegeben', 'verworfen'], 'Noch nichts erledigt.'),
+] %}
+
+{% for titel, stati, leertext in gruppen %}
+  {% set eintraege = anfragen | selectattr('status', 'in', stati) | list %}
+  <section aria-labelledby="gruppe-{{ loop.index }}">
+    <h2 id="gruppe-{{ loop.index }}">{{ titel }} <span class="anzahl">{{ eintraege | length }}</span></h2>
+    {% if eintraege %}
+    <table class="liste">
+      <thead>
+        <tr><th class="zeit">Eingang</th><th>Anfrage</th><th>Kategorie</th><th>Status</th><th><span class="visuell-versteckt">Aktion</span></th></tr>
+      </thead>
+      <tbody>
+      {% for a in eintraege %}
+        <tr>
+          <td class="zeit">{{ a.erstellt.replace('T', ' ')[:16] }}</td>
+          <td>{{ a.text | truncate(70) }}</td>
+          <td>{{ a.kategorie or '–' }}</td>
+          <td>{{ badge(a.status, status_text) }}{% if a.versendet %} <span class="badge freigegeben" title="als versendet markiert (simuliert)">✉ versendet</span>{% endif %}</td>
+          <td class="oeffnen"><a href="{{ url_for('detail', anfrage_id=a.id) }}">Öffnen →</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="leer">{{ leertext }}</p>
+    {% endif %}
+  </section>
+{% endfor %}
+
+<section class="demo" aria-labelledby="demo-titel">
+  <h2 id="demo-titel"><span class="demo-etikett">Demo</span> Eingang simulieren</h2>
+  <p class="einleitung">Im echten Betrieb kämen Anfragen von Studierenden. Hier können Sie zur Demo selbst eine Anfrage erfassen.</p>
+  <form method="post" action="{{ url_for('neue_anfrage') }}">
+    <label for="text">Text der Anfrage</label>
+    <textarea id="text" name="text" rows="4" maxlength="5000" placeholder="z. B. «Bis wann kann ich mich für das Modul anmelden?»">{{ text or '' }}</textarea>
+    <div class="aktionen">
+      <button class="knopf haupt" type="submit">Anfrage verarbeiten</button>
+    </div>
+  </form>
+</section>
 {% endblock %}

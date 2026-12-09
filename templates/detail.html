@@ -1,47 +1,61 @@
 {% extends "basis.html" %}
+{% from "_makros.html" import badge %}
+{% block titel %}Anfrage {{ a.id }} · Anfragen-Assistent{% endblock %}
 {% block inhalt %}
-<p><a href="{{ url_for('startseite') }}">← Alle Anfragen</a></p>
-<h2>Anfrage {{ a.id }}</h2>
+<a class="zurueck" href="{{ url_for('startseite') }}">← Zur Warteschlange</a>
 
-<dl>
+<div class="kopfzeile-detail">
+  <h1>Anfrage {{ a.id }}</h1>
+  {{ badge(a.status, status_text) }}
+</div>
+
+<dl class="fakten">
   <dt>Eingang</dt><dd>{{ a.erstellt.replace('T', ' ') }}</dd>
   <dt>Kategorie</dt><dd>{{ a.kategorie or '– (keine, Fallback)' }}</dd>
-  <dt>Status</dt><dd><span class="status {{ a.status }}">{{ status_text[a.status] }}</span></dd>
   <dt>Begründung</dt><dd>{{ a.begruendung }}</dd>
   {% if a.fehlertyp %}<dt>Fehlertyp</dt><dd>{{ a.fehlertyp }}</dd>{% endif %}
 </dl>
 
 <h3>Anfragetext</h3>
-<div class="text">{{ a.text }}</div>
+<div class="textblock">{{ a.text }}</div>
 
 {% if a.status == 'weitergeleitet' %}
-  <div class="hinweis warnung">
-    Diese Anfrage wurde <strong>an eine Person weitergeleitet</strong>. Es gibt bewusst keinen automatischen Antwortentwurf.
+  <div class="meldung info">
+    <strong>→ An eine Person weitergeleitet</strong>
+    Für diese Anfrage gibt es bewusst keinen automatischen Antwortentwurf. Bitte persönlich bearbeiten.
   </div>
 
 {% elif a.status == 'wartet_auf_freigabe' %}
-  <h3>{{ 'Rückfrage' if a.aktion == 'rueckfrage' else 'Antwortentwurf' }} <small>(Entwurf, noch nicht freigegeben)</small></h3>
-  <form method="post" action="{{ url_for('freigeben', anfrage_id=a.id) }}">
-    <textarea name="entwurf" rows="10">{{ a.entwurf }}</textarea>
-    <p>
-      <button class="primaer" type="submit">Freigeben</button>
-      <button class="gefahr" type="submit" formaction="{{ url_for('verwerfen', anfrage_id=a.id) }}">Verwerfen</button>
-    </p>
+  <form class="entwurf" method="post" action="{{ url_for('freigeben', anfrage_id=a.id) }}">
+    <div class="entwurf-kopf">
+      Entwurf – noch nicht freigegeben
+      <span>{{ 'Rückfrage an die Person' if a.aktion == 'rueckfrage' else 'Antwortentwurf' }} · bearbeitbar</span>
+    </div>
+    <div class="entwurf-inhalt">
+      <label for="entwurf">Text prüfen und bei Bedarf anpassen</label>
+      <textarea id="entwurf" name="entwurf" rows="11">{{ a.entwurf }}</textarea>
+      <div class="aktionen">
+        <button class="knopf haupt" type="submit">✓ Freigeben</button>
+        <button class="knopf sekundaer" type="submit" formaction="{{ url_for('verwerfen', anfrage_id=a.id) }}">Verwerfen</button>
+      </div>
+    </div>
   </form>
 
 {% elif a.status == 'freigegeben' %}
   <h3>Freigegebene Antwort</h3>
-  <div class="text">{{ a.entwurf }}</div>
+  <div class="textblock">{{ a.entwurf }}</div>
   {% if a.versendet %}
-    <div class="hinweis ok">Als versendet markiert (simuliert, es wurde keine E-Mail verschickt).</div>
+    <div class="meldung erfolg"><strong>✉ Als versendet markiert</strong>Nur simuliert, es wurde keine E-Mail verschickt.</div>
   {% else %}
     <form method="post" action="{{ url_for('versenden', anfrage_id=a.id) }}">
-      <p><button type="submit">Als versendet markieren (simuliert)</button></p>
+      <div class="aktionen">
+        <button class="knopf" type="submit">✉ Als versendet markieren (simuliert)</button>
+      </div>
     </form>
   {% endif %}
 
 {% elif a.status == 'verworfen' %}
   <h3>Verworfener Entwurf</h3>
-  <div class="text">{{ a.entwurf }}</div>
+  <div class="textblock">{{ a.entwurf }}</div>
 {% endif %}
 {% endblock %}
