@@ -35,7 +35,7 @@ c) **Gegeben** ein Entwurf, **wenn** er nicht freigegeben ist, **dann** wird er 
 - [x] Kernablauf läuft lokal
 - [x] Fallback umgesetzt
 - [x] 3 Tests laufen durch
-- [x] Golden Set mit 5 Fällen inkl. Resultaten
+- [x] Golden Set mit 6 Fällen ([evals/golden-set.md](../evals/golden-set.md)), Resultate in [evals/results.md](../evals/results.md)
 - [x] README mit Problem, Setup, Start und Grenzen
 - [x] Mindestens 1 Änderung über Branch und Pull Request
 

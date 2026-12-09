@@ -42,12 +42,13 @@ In `.env` den Wert `KI_MODUS=fehler` setzen und die App neu starten. Der KI-Schr
 
 ```bash
 .venv/bin/python -m pytest                    # Tests der deterministischen Logik
-.venv/bin/python -m evals.run_evals           # Golden Set auswerten
+.venv/bin/python -m evals.run_evals           # Golden Set auswerten (nur Konsole)
 .venv/bin/python -m evals.run_evals --modus fehler   # Eval mit simuliertem KI-Fehler
+.venv/bin/python -m evals.run_evals --protokollieren # Lauf zusätzlich an results.md anhängen
 ```
 
 - **Tests** ([tests/test_workflow.py](tests/test_workflow.py)) prüfen die Anforderungen a), b) und c) aus dem Build Brief, den Fehler-Fallback und das Log ohne Anfragetext.
-- **Evals** ([evals/run_evals.py](evals/run_evals.py)) lesen alle Fälle aus `evals/golden-set.md`. Geprüft werden Kategorie, Struktur, Pflichtfelder und Ausschlüsse. Jeder Lauf wird mit Datum, KI-Modus und Commit an [evals/results.md](evals/results.md) angehängt, so lassen sich Versionen vergleichen. Die Datei `golden-set.md` selbst bleibt unverändert.
+- **Evals** ([evals/run_evals.py](evals/run_evals.py)) lesen alle Fälle aus `evals/golden-set.md`. Geprüft werden Kategorie, Struktur, Pflichtfelder und Ausschlüsse. Standardmässig erscheint das Ergebnis nur in der Konsole, es wird keine Datei geändert. Erst mit `--protokollieren` wird der Lauf mit Datum, KI-Modus und Commit an [evals/results.md](evals/results.md) angehängt, so lassen sich Versionen vergleichen. Protokolliert wird nur bewusst, zum Beispiel vor einem Pull Request. Die Datei `golden-set.md` selbst bleibt unverändert.
 
 ## Aufbau
 
