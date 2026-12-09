@@ -84,3 +84,4 @@ def test_konfigurationsfehler_hat_eigenen_fehlertyp():
 
     assert anfrage["status"] == WEITERGELEITET
     assert anfrage["fehlertyp"] == "konfiguration"
+    assert "falsch konfiguriert" in anfrage["begruendung"]

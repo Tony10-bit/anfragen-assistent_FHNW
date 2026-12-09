@@ -11,6 +11,16 @@
 | Freigabe | Entwurf prüfen, ändern oder verwerfen | Mensch |
 | Speicherung | Status und Ergebnis speichern | Deterministisch |
 
+## Fehlertypen im Fallback
+
+Jede Anfrage, die in den Fallback läuft, wird ohne Entwurf an eine Person weitergeleitet. Der Fehlertyp zeigt den Grund:
+
+| Fehlertyp | Grund |
+|---|---|
+| `ki_fehler` | Der KI-Schritt ist fehlgeschlagen (zum Beispiel `KI_MODUS=fehler`). |
+| `schema_ungueltig` | Die Ausgabe des KI-Schritts entspricht nicht dem Schema. |
+| `konfiguration` | Der KI_MODUS ist unbekannt, der KI-Schritt wurde nicht ausgeführt. Die App bricht in diesem Fall schon beim Start ab. |
+
 ## Muster
 
 **Workflow mit KI-Schritt, kein Agent.**
