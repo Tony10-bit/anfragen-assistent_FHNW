@@ -11,16 +11,13 @@ statt dass das System still mit falschen Werten läuft.
 import os
 from pathlib import Path
 
+from .fehler import KonfigurationsFehler
+from .ki import ANBIETER
+
 PROJEKT = Path(__file__).resolve().parent.parent
 
 
-class KonfigurationsFehler(ValueError):
-    """Ein Konfigurationswert ist ungültig."""
-
-
 def pruefe_ki_modus(modus):
-    from .ki import ANBIETER  # hier importiert, weil ki.py dieses Modul importiert
-
     if modus not in ANBIETER:
         erlaubt = " oder ".join(ANBIETER)
         raise KonfigurationsFehler(

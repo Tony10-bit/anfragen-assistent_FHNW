@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime
 
 from . import ki
-from .konfiguration import KonfigurationsFehler
+from .fehler import KonfigurationsFehler
 from .schema import (AKTION_ENTWURF, AKTION_RUECKFRAGE, AKTION_WEITERLEITUNG,
                      validiere)
 
