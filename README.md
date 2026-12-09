@@ -70,5 +70,6 @@ In `.env` den Wert `KI_MODUS=fehler` setzen und die App neu starten. Der KI-Schr
 - **Mehrere Themen in einer Anfrage:** Die erste passende Regel gewinnt (Gebühren vor Prüfung vor Anmeldung).
 - **Die Ausschluss-Prüfung der Eval ist heuristisch.** Sie sucht nach verbotenen Mustern, etwa Datumsangaben oder Rückzahlungszusagen. Das ist ein Hinweis, kein Beweis.
 - **Keine Anmeldung und kein Schutz gegen fremde Formulare:** Die App ist nur unter 127.0.0.1 erreichbar und nur für die lokale Nutzung gedacht.
+- **Eingabe und Freigabe liegen zur Demo in einer Oberfläche.** Produktiv bräuchte es getrennte Rollen (Studierende / Mitarbeitende) und ein Login.
 - **Anfragetexte werden lokal gespeichert** in `daten/anfragen.json`, sonst könnte die Oberfläche sie nicht anzeigen. Der Ordner ist in `.gitignore`.
 - **Bewusst nicht enthalten:** echter Mailversand, Login, echte Daten, Löschfunktion, Live-Deployment, echte Modell-API.

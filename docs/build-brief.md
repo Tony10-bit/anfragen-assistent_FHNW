@@ -32,12 +32,12 @@ c) **Gegeben** ein Entwurf, **wenn** er nicht freigegeben ist, **dann** wird er 
 
 ## Definition of Done
 
-- [ ] Kernablauf läuft lokal
-- [ ] Fallback umgesetzt
-- [ ] 3 Tests laufen durch
-- [ ] Golden Set mit 5 Fällen inkl. Resultaten
-- [ ] README mit Problem, Setup, Start und Grenzen
-- [ ] Mindestens 1 Änderung über Branch und Pull Request
+- [x] Kernablauf läuft lokal
+- [x] Fallback umgesetzt
+- [x] 3 Tests laufen durch
+- [x] Golden Set mit 5 Fällen inkl. Resultaten
+- [x] README mit Problem, Setup, Start und Grenzen
+- [x] Mindestens 1 Änderung über Branch und Pull Request
 
 ## Out of Scope
 
