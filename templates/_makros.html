@@ -1,0 +1,10 @@
+{# Status-Badge: Icon + Text + eigene Form/Farbe, damit der Status nicht nur über Farbe erkennbar ist. #}
+{% macro badge(status, status_text) -%}
+  {%- set icons = {
+    'wartet_auf_freigabe': '◷',
+    'weitergeleitet': '→',
+    'freigegeben': '✓',
+    'verworfen': '✕',
+  } -%}
+  <span class="badge {{ status }}"><span class="icon" aria-hidden="true">{{ icons[status] }}</span>{{ status_text[status] }}</span>
+{%- endmacro %}
