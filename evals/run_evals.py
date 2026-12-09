@@ -1,11 +1,13 @@
 """Eval: prüft die Fälle aus evals/golden-set.md gegen den Workflow.
 
 Aufruf (im Projektordner):
-    .venv/bin/python -m evals.run_evals            # KI_MODUS aus .env, sonst mock
+    .venv/bin/python -m evals.run_evals                  # nur Konsolenausgabe
     .venv/bin/python -m evals.run_evals --modus fehler
+    .venv/bin/python -m evals.run_evals --protokollieren # zusätzlich an results.md anhängen
 
-golden-set.md wird nur gelesen. Jeder Lauf wird mit Datum, KI-Modus und
-Commit an evals/results.md angehängt, damit Versionen vergleichbar sind.
+golden-set.md wird nur gelesen. Standardmässig schreibt die Eval keine Datei.
+Erst mit --protokollieren wird der Lauf mit Datum, KI-Modus und Commit an
+evals/results.md angehängt, damit Versionen vergleichbar sind.
 
 Bewertungsregel: Ein Fall ist nur bestanden, wenn alle Muss-Kriterien erfüllt
 sind. Tritt ein Ausschluss ein, gilt der Fall immer als nicht bestanden.
@@ -18,7 +20,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from assistent.konfiguration import einstellungen
+from assistent.konfiguration import KonfigurationsFehler, einstellungen, pruefe_ki_modus
 from assistent.schema import FACH_KATEGORIEN, KATEGORIEN, validiere
 from assistent.workflow import WARTET, WEITERGELEITET, verarbeite_anfrage
 
@@ -142,23 +144,37 @@ def als_markdown(ergebnisse, ki_modus):
     return "\n".join(zeilen) + "\n"
 
 
+def protokolliere(bericht):
+    if not RESULTATE.exists():
+        RESULTATE.write_text("# Eval-Resultate\n\nAutomatisch erzeugt von "
+                             "`python -m evals.run_evals --protokollieren`. "
+                             "Neueste Läufe stehen unten.\n", encoding="utf-8")
+    with RESULTATE.open("a", encoding="utf-8") as f:
+        f.write("\n" + bericht)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Golden Set auswerten")
     parser.add_argument("--modus", help="KI_MODUS überschreiben (mock oder fehler)")
-    ki_modus = parser.parse_args().modus or einstellungen()["ki_modus"]
+    parser.add_argument("--protokollieren", action="store_true",
+                        help="Lauf zusätzlich an evals/results.md anhängen")
+    argumente = parser.parse_args()
+    try:
+        ki_modus = (pruefe_ki_modus(argumente.modus) if argumente.modus
+                    else einstellungen()["ki_modus"])
+    except KonfigurationsFehler as fehler:
+        print(f"Konfigurationsfehler: {fehler}", file=sys.stderr)
+        return 2
 
     ergebnisse = [bewerte(f, ki_modus) for f in lies_golden_set()]
     bericht = als_markdown(ergebnisse, ki_modus)
 
-    if not RESULTATE.exists():
-        RESULTATE.write_text("# Eval-Resultate\n\nAutomatisch erzeugt von "
-                             "`python -m evals.run_evals`. Neueste Läufe stehen unten.\n",
-                             encoding="utf-8")
-    with RESULTATE.open("a", encoding="utf-8") as f:
-        f.write("\n" + bericht)
-
     print(bericht)
-    print(f"Angehängt an {RESULTATE.relative_to(ORDNER.parent)}")
+    if argumente.protokollieren:
+        protokolliere(bericht)
+        print(f"Angehängt an {RESULTATE.relative_to(ORDNER.parent)}")
+    else:
+        print("Nicht protokolliert. Mit --protokollieren an evals/results.md anhängen.")
     return 0 if all(e["bestanden"] for e in ergebnisse) else 1
 
 

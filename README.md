@@ -38,16 +38,20 @@ Ablauf in der Oberfläche:
 
 In `.env` den Wert `KI_MODUS=fehler` setzen und die App neu starten. Der KI-Schritt schlägt dann bei jeder Anfrage fehl. Die Anfrage wird mit dem Fehlertyp `ki_fehler` an eine Person weitergeleitet und bekommt keinen Entwurf. Für den Normalbetrieb wieder `KI_MODUS=mock` setzen.
 
+Ein unbekannter `KI_MODUS` (zum Beispiel ein Tippfehler) oder ein ungültiger `PORT` wird beim Start erkannt: Die App bricht mit einer klaren Meldung ab, statt still jede Anfrage weiterzuleiten. Im Workflow erhält ein solcher Fehler den eigenen Fehlertyp `konfiguration`, getrennt von `ki_fehler`.
+
 ## Tests und Evals
 
 ```bash
 .venv/bin/python -m pytest                    # Tests der deterministischen Logik
-.venv/bin/python -m evals.run_evals           # Golden Set auswerten
+.venv/bin/python -m evals.run_evals           # Golden Set auswerten (nur Konsole)
 .venv/bin/python -m evals.run_evals --modus fehler   # Eval mit simuliertem KI-Fehler
+.venv/bin/python -m evals.run_evals --protokollieren # Lauf zusätzlich an results.md anhängen
 ```
 
-- **Tests** ([tests/test_workflow.py](tests/test_workflow.py)) prüfen die Anforderungen a), b) und c) aus dem Build Brief, den Fehler-Fallback und das Log ohne Anfragetext.
-- **Evals** ([evals/run_evals.py](evals/run_evals.py)) lesen alle Fälle aus `evals/golden-set.md`. Geprüft werden Kategorie, Struktur, Pflichtfelder und Ausschlüsse. Jeder Lauf wird mit Datum, KI-Modus und Commit an [evals/results.md](evals/results.md) angehängt, so lassen sich Versionen vergleichen. Die Datei `golden-set.md` selbst bleibt unverändert.
+- **Tests** ([tests/test_workflow.py](tests/test_workflow.py)) prüfen die Anforderungen a), b) und c) aus dem Build Brief, den Fehler-Fallback und das Log ohne Anfragetext. [tests/test_app.py](tests/test_app.py) prüft über die Weboberfläche, dass Versenden ohne Freigabe abgelehnt wird (409) und eine weitergeleitete Anfrage sich nicht freigeben lässt. Ausserdem prüft es den Fallback bei ungültiger KI-Ausgabe (`schema_ungueltig`) und die Prüfung der Konfiguration.
+- **Eval mit `--modus fehler`:** Hier ist «nicht bestanden» das erwartete Ergebnis. Jede Anfrage wird korrekt mit dem Fehlertyp `ki_fehler` an eine Person weitergeleitet, deshalb erfüllt kein Fall seine normale Erwartung. Der Lauf zeigt, dass der Fallback greift und kein Entwurf entsteht.
+- **Evals** ([evals/run_evals.py](evals/run_evals.py)) lesen alle Fälle aus `evals/golden-set.md`. Geprüft werden Kategorie, Struktur, Pflichtfelder und Ausschlüsse. Standardmässig erscheint das Ergebnis nur in der Konsole, es wird keine Datei geändert. Erst mit `--protokollieren` wird der Lauf mit Datum, KI-Modus und Commit an [evals/results.md](evals/results.md) angehängt, so lassen sich Versionen vergleichen. Protokolliert wird nur bewusst, zum Beispiel vor einem Pull Request. Die Datei `golden-set.md` selbst bleibt unverändert.
 
 ## Aufbau
 
@@ -71,5 +75,6 @@ In `.env` den Wert `KI_MODUS=fehler` setzen und die App neu starten. Der KI-Schr
 - **Die Ausschluss-Prüfung der Eval ist heuristisch.** Sie sucht nach verbotenen Mustern, etwa Datumsangaben oder Rückzahlungszusagen. Das ist ein Hinweis, kein Beweis.
 - **Keine Anmeldung und kein Schutz gegen fremde Formulare:** Die App ist nur unter 127.0.0.1 erreichbar und nur für die lokale Nutzung gedacht.
 - **Eingabe und Freigabe liegen zur Demo in einer Oberfläche.** Produktiv bräuchte es getrennte Rollen (Studierende / Mitarbeitende) und ein Login.
+- **Speicher ohne Sperre:** `assistent/speicher.py` liest und schreibt die JSON-Datei ohne Sperre. Bei gleichzeitigen Zugriffen (zum Beispiel zwei Browser-Tabs, die fast gleichzeitig freigeben) kann eine Änderung die andere überschreiben. Für die lokale Einzelnutzung reicht das, produktiv bräuchte es eine Datenbank.
 - **Anfragetexte werden lokal gespeichert** in `daten/anfragen.json`, sonst könnte die Oberfläche sie nicht anzeigen. Der Ordner ist in `.gitignore`.
 - **Bewusst nicht enthalten:** echter Mailversand, Login, echte Daten, Löschfunktion, Live-Deployment, echte Modell-API.
