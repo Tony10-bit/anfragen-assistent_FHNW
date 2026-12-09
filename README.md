@@ -28,11 +28,18 @@ cp .env.example .env                          # optional: Konfiguration anpassen
 
 Danach im Browser **http://127.0.0.1:5001** öffnen. Beenden mit `Ctrl + C`.
 
-Ablauf in der Oberfläche:
-1. Anfrage eingeben, dann «Anfrage verarbeiten» klicken.
-2. In der Detailansicht Kategorie, Begründung und Entwurf ansehen.
-3. Entwurf bei Bedarf ändern, dann **Freigeben** oder **Verwerfen** klicken.
+Die Oberfläche hat drei Spalten:
+- **Links:** Eingang simulieren (Textfeld und Beispiele aus dem Golden Set) und darunter die Warteschlange mit den Tabs *Zu prüfen*, *Weitergeleitet* und *Erledigt*.
+- **Mitte:** die gewählte Anfrage mit Kategorie, Status, Begründung und bearbeitbarem Entwurf. Darunter zeigt «Deine Änderungen am KI-Entwurf» live, welche Wörter du gegenüber dem Original entfernt oder ergänzt hast.
+- **Rechts:** Kennzahlen: Anzahl zu prüfen, Anteil weitergeleitet, Anteil angepasster Entwürfe, Median-Prüfzeit, Freigaben ohne Änderung in unter 10 Sekunden und Verteilung nach Kategorie.
+
+Ablauf:
+1. Anfrage eingeben oder ein Beispiel wählen, dann «Anfrage verarbeiten» klicken.
+2. Kategorie, Begründung und Entwurf prüfen.
+3. Entwurf bei Bedarf ändern, dann **Freigeben** oder **Verwerfen** klicken. Freigegeben wird nur durch diesen Klick.
 4. Nach der Freigabe lässt sich die Antwort «als versendet markieren». Das ist nur simuliert, es wird nichts verschickt.
+
+**Prüfzeit:** Gemessen wird vom letzten Öffnen einer wartenden Anfrage bis zur Freigabe. Dafür speichert die App nur die Zeitstempel `geoeffnet_um` und `freigegeben_um` sowie `geaendert` (ja/nein) im Datensatz, keinen zusätzlichen Text. Das Log bleibt unverändert. Ältere Datensätze ohne diese Felder zählen bei Prüfzeit und Anteil angepasst nicht mit. «Schnell durchgewinkt» ist ein Hinweis, kein Beweis.
 
 ### Fehler-Fallback vorführen
 
@@ -49,7 +56,7 @@ Ein unbekannter `KI_MODUS` (zum Beispiel ein Tippfehler) oder ein ungültiger `P
 .venv/bin/python -m evals.run_evals --protokollieren # Lauf zusätzlich an results.md anhängen
 ```
 
-- **Tests** ([tests/test_workflow.py](tests/test_workflow.py)) prüfen die Anforderungen a), b) und c) aus dem Build Brief, den Fehler-Fallback und das Log ohne Anfragetext. [tests/test_app.py](tests/test_app.py) prüft über die Weboberfläche, dass Versenden ohne Freigabe abgelehnt wird (409) und eine weitergeleitete Anfrage sich nicht freigeben lässt. Ausserdem prüft es den Fallback bei ungültiger KI-Ausgabe (`schema_ungueltig`) und die Prüfung der Konfiguration.
+- **Tests** ([tests/test_workflow.py](tests/test_workflow.py)) prüfen die Anforderungen a), b) und c) aus dem Build Brief, den Fehler-Fallback und das Log ohne Anfragetext. [tests/test_app.py](tests/test_app.py) prüft über die Weboberfläche die Ansicht, die Erfassung der Prüfzeit, dass Versenden ohne Freigabe abgelehnt wird (409) und eine weitergeleitete Anfrage sich nicht freigeben lässt. Ausserdem prüft es den Fallback bei ungültiger KI-Ausgabe (`schema_ungueltig`) und die Prüfung der Konfiguration. [tests/test_kennzahlen.py](tests/test_kennzahlen.py) prüft die Berechnung der Kennzahlen.
 - **Eval mit `--modus fehler`:** Hier wird nicht die normale Erwartung geprüft, sondern der Fallback. Ein Fall ist bestanden, wenn die Anfrage mit dem Fehlertyp `ki_fehler`, ohne Entwurf und nicht versendet an eine Person weitergeleitet wird. Erwartet ist also 6/6 bestanden und Exit-Code 0. Greift der Fallback nicht, schlägt die Eval fehl.
 - **Evals** ([evals/run_evals.py](evals/run_evals.py)) lesen alle Fälle aus `evals/golden-set.md`. Geprüft werden Kategorie, Struktur, Pflichtfelder und Ausschlüsse. Standardmässig erscheint das Ergebnis nur in der Konsole, es wird keine Datei geändert. Erst mit `--protokollieren` wird der Lauf mit Datum, KI-Modus und Commit an [evals/results.md](evals/results.md) angehängt, so lassen sich Versionen vergleichen. Protokolliert wird nur bewusst, zum Beispiel vor einem Pull Request. Die Datei `golden-set.md` selbst bleibt unverändert.
 
@@ -61,7 +68,8 @@ Ein unbekannter `KI_MODUS` (zum Beispiel ein Tippfehler) oder ein ungültiger `P
 | KI-Schritt | `assistent/ki.py` (Mock, austauschbar über `ANBIETER`) | Simuliert |
 | Prüfung | `assistent/schema.py` (`validiere`) | Deterministisch |
 | Fallback | `assistent/workflow.py` (`verarbeite_anfrage`) | Deterministisch |
-| Freigabe | `app.py` und `templates/` | Mensch |
+| Freigabe | `app.py`, `templates/arbeitsplatz.html`, `static/arbeitsplatz.js` (Beispiele, Diff) | Mensch |
+| Kennzahlen | `assistent/kennzahlen.py` | Deterministisch, nur lesend |
 | Speicherung | `assistent/speicher.py` (JSON in `daten/`) | Deterministisch |
 | Logging | `assistent/protokoll.py` | Nur ID, Kategorie, Status, Dauer, Fehlertyp |
 
