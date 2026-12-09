@@ -1,10 +1,16 @@
 """Tests für Weboberfläche, Schema-Fallback und Konfiguration (Befunde aus dem Review)."""
 
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 
 from app import erstelle_app
 from assistent import ki
 from assistent.konfiguration import KonfigurationsFehler, einstellungen
+from assistent.speicher import Speicher
 from assistent.workflow import WEITERGELEITET, verarbeite_anfrage
 
 
@@ -37,7 +43,7 @@ def test_versenden_ohne_freigabe_wird_abgelehnt(client):
     assert "Nur freigegebene Entwürfe" in antwort.get_data(as_text=True)
 
 
-def test_weitergeleitete_anfrage_laesst_sich_nicht_freigeben(app, client):
+def test_weitergeleitete_anfrage_laesst_sich_nicht_freigeben(client, tmp_path):
     anfrage_id = neue_anfrage(client, "Mir geht es nicht gut, ich schaffe die Prüfung nicht.")
 
     antwort = client.post(f"/anfragen/{anfrage_id}/freigeben",
@@ -46,6 +52,9 @@ def test_weitergeleitete_anfrage_laesst_sich_nicht_freigeben(app, client):
     assert antwort.status_code == 409
     seite = client.get(f"/anfragen/{anfrage_id}").get_data(as_text=True)
     assert "Untergeschobener Entwurf" not in seite
+    gespeichert = Speicher(tmp_path / "anfragen.json").lade(anfrage_id)
+    assert gespeichert["status"] == WEITERGELEITET
+    assert gespeichert["entwurf"] == ""
 
 
 def test_ungueltige_ki_ausgabe_fuehrt_zu_schema_fallback(monkeypatch):
@@ -85,3 +94,14 @@ def test_konfigurationsfehler_hat_eigenen_fehlertyp():
     assert anfrage["status"] == WEITERGELEITET
     assert anfrage["fehlertyp"] == "konfiguration"
     assert "falsch konfiguriert" in anfrage["begruendung"]
+
+
+def test_app_start_bricht_bei_falscher_konfiguration_ab():
+    projekt = Path(__file__).resolve().parent.parent
+    umgebung = {**os.environ, "KI_MODUS": "moc"}
+
+    ergebnis = subprocess.run([sys.executable, "app.py"], cwd=projekt, env=umgebung,
+                              capture_output=True, text=True, timeout=30)
+
+    assert ergebnis.returncode == 1
+    assert "Konfigurationsfehler: Unbekannter KI_MODUS «moc»" in ergebnis.stderr
