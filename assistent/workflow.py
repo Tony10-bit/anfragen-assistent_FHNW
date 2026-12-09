@@ -10,6 +10,7 @@ import uuid
 from datetime import datetime
 
 from . import ki
+from .konfiguration import KonfigurationsFehler
 from .schema import (AKTION_ENTWURF, AKTION_RUECKFRAGE, AKTION_WEITERLEITUNG,
                      validiere)
 
@@ -53,7 +54,9 @@ def verarbeite_anfrage(text, ki_modus="mock"):
         ausgabe = ki.ordne_ein(text, ki_modus)            # KI-Schritt
         if validiere(ausgabe):                            # Prüfung
             fehlertyp = "schema_ungueltig"
-    except Exception:  # jeder Fehler im KI-Schritt führt in den Fallback
+    except KonfigurationsFehler:  # falsche Einstellung, kein Ausfall der KI
+        fehlertyp = "konfiguration"
+    except Exception:  # jeder andere Fehler im KI-Schritt führt in den Fallback
         fehlertyp = "ki_fehler"
 
     if fehlertyp:                                         # Fallback

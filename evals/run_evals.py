@@ -20,7 +20,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from assistent.konfiguration import einstellungen
+from assistent.konfiguration import KonfigurationsFehler, einstellungen, pruefe_ki_modus
 from assistent.schema import FACH_KATEGORIEN, KATEGORIEN, validiere
 from assistent.workflow import WARTET, WEITERGELEITET, verarbeite_anfrage
 
@@ -159,7 +159,12 @@ def main():
     parser.add_argument("--protokollieren", action="store_true",
                         help="Lauf zusätzlich an evals/results.md anhängen")
     argumente = parser.parse_args()
-    ki_modus = argumente.modus or einstellungen()["ki_modus"]
+    try:
+        ki_modus = (pruefe_ki_modus(argumente.modus) if argumente.modus
+                    else einstellungen()["ki_modus"])
+    except KonfigurationsFehler as fehler:
+        print(f"Konfigurationsfehler: {fehler}", file=sys.stderr)
+        return 2
 
     ergebnisse = [bewerte(f, ki_modus) for f in lies_golden_set()]
     bericht = als_markdown(ergebnisse, ki_modus)

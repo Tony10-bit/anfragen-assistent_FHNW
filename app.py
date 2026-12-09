@@ -4,10 +4,12 @@ Start (im Projektordner):  .venv/bin/python app.py
 Danach im Browser:        http://127.0.0.1:5001
 """
 
+import sys
+
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 from assistent import protokoll, workflow
-from assistent.konfiguration import einstellungen
+from assistent.konfiguration import KonfigurationsFehler, einstellungen
 from assistent.speicher import Speicher
 
 STATUS_TEXT = {
@@ -85,6 +87,9 @@ def erstelle_app(einst=None):
 
 
 if __name__ == "__main__":
-    einst = einstellungen()
+    try:
+        einst = einstellungen()
+    except KonfigurationsFehler as fehler:
+        sys.exit(f"Konfigurationsfehler: {fehler} Bitte .env prüfen.")
     # Nur lokal erreichbar (127.0.0.1), ohne Debug-Modus.
     erstelle_app(einst).run(host="127.0.0.1", port=einst["port"], debug=False)

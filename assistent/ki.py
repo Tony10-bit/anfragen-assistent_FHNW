@@ -12,6 +12,7 @@ weitere Funktion und trägt sie in `ANBIETER` ein. Der Rest des Systems
 
 import re
 
+from .konfiguration import KonfigurationsFehler
 from .schema import AKTION_ENTWURF, AKTION_RUECKFRAGE, AKTION_WEITERLEITUNG
 
 
@@ -117,7 +118,7 @@ ANBIETER = {
 
 
 def ordne_ein(text, modus):
-    """Ruft den KI-Anbieter für `modus` auf. Unbekannter Modus = KIFehler."""
+    """Ruft den KI-Anbieter für `modus` auf. Unbekannter Modus = KonfigurationsFehler."""
     if modus not in ANBIETER:
-        raise KIFehler(f"Unbekannter KI_MODUS: {modus}")
+        raise KonfigurationsFehler(f"Unbekannter KI_MODUS: {modus}")
     return ANBIETER[modus](text)
