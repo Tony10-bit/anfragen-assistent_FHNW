@@ -15,3 +15,7 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+# Lokale Daten und Logs des Anfragen-Assistenten
+daten/
+.pytest_cache/
