@@ -9,6 +9,7 @@ import sys
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 from assistent import protokoll, workflow
+from assistent.kennzahlen import ist_geaendert, zeitstempel
 from assistent.konfiguration import KonfigurationsFehler, einstellungen
 from assistent.speicher import Speicher
 
@@ -56,7 +57,12 @@ def erstelle_app(einst=None):
 
     @app.get("/anfragen/<anfrage_id>")
     def detail(anfrage_id):
-        return render_template("detail.html", a=lade_oder_404(anfrage_id))
+        anfrage = lade_oder_404(anfrage_id)
+        if anfrage["status"] == workflow.WARTET:
+            # Start der Prüfzeit: nur ein Zeitstempel, kein Inhalt.
+            anfrage["geoeffnet_um"] = zeitstempel()
+            speicher.speichere(anfrage)
+        return render_template("detail.html", a=anfrage)
 
     def aktion(anfrage_id, ereignis, ausfuehren):
         """Gemeinsamer Ablauf für Freigeben, Verwerfen und Versenden."""
@@ -73,7 +79,15 @@ def erstelle_app(einst=None):
     @app.post("/anfragen/<anfrage_id>/freigeben")
     def freigeben(anfrage_id):
         entwurf = request.form.get("entwurf", "")
-        return aktion(anfrage_id, "freigegeben", lambda a: workflow.freigeben(a, entwurf))
+
+        def freigeben_mit_pruefdaten(anfrage):
+            original = anfrage["entwurf"]          # vor der Freigabe noch der KI-Entwurf
+            workflow.freigeben(anfrage, entwurf)   # Freigabelogik unverändert
+            # Für die Kennzahlen nur Zeitstempel und ob geändert wurde, kein Text.
+            anfrage["freigegeben_um"] = zeitstempel()
+            anfrage["geaendert"] = ist_geaendert(original, entwurf)
+
+        return aktion(anfrage_id, "freigegeben", freigeben_mit_pruefdaten)
 
     @app.post("/anfragen/<anfrage_id>/verwerfen")
     def verwerfen(anfrage_id):

@@ -105,3 +105,42 @@ def test_app_start_bricht_bei_falscher_konfiguration_ab():
 
     assert ergebnis.returncode == 1
     assert "Konfigurationsfehler: Unbekannter KI_MODUS «moc»" in ergebnis.stderr
+
+
+def lade(tmp_path, anfrage_id):
+    return Speicher(tmp_path / "anfragen.json").lade(anfrage_id)
+
+
+def test_oeffnen_speichert_nur_zeitstempel(client, tmp_path):
+    anfrage_id = neue_anfrage(client, "Bis wann kann ich mich für das Modul anmelden?")
+    vorher = set(lade(tmp_path, anfrage_id))
+
+    client.get(f"/anfragen/{anfrage_id}")
+
+    assert set(lade(tmp_path, anfrage_id)) - vorher == {"geoeffnet_um"}
+
+
+def test_freigabe_ohne_aenderung_trotz_browser_zeilenenden(client, tmp_path):
+    anfrage_id = neue_anfrage(client, "Bis wann kann ich mich für das Modul anmelden?")
+    client.get(f"/anfragen/{anfrage_id}")
+    original = lade(tmp_path, anfrage_id)["entwurf"]
+
+    client.post(f"/anfragen/{anfrage_id}/freigeben",
+                data={"entwurf": original.replace("\n", "\r\n")})
+
+    gespeichert = lade(tmp_path, anfrage_id)
+    assert gespeichert["status"] == "freigegeben"
+    assert gespeichert["geaendert"] is False
+    assert gespeichert["freigegeben_um"] >= gespeichert["geoeffnet_um"]
+
+
+def test_freigabe_mit_aenderung_und_log_ohne_neue_felder(client, tmp_path):
+    anfrage_id = neue_anfrage(client, "Bis wann kann ich mich für das Modul anmelden?")
+    client.get(f"/anfragen/{anfrage_id}")
+
+    client.post(f"/anfragen/{anfrage_id}/freigeben", data={"entwurf": "Angepasster Text"})
+
+    assert lade(tmp_path, anfrage_id)["geaendert"] is True
+    log = (tmp_path / "anfragen.log").read_text(encoding="utf-8")
+    assert "Angepasster Text" not in log
+    assert "geaendert" not in log and "geoeffnet" not in log
