@@ -165,3 +165,12 @@ def test_dauer_und_prozent_formatierung():
     assert dauer(42) == "42 s"
     assert dauer(125) == "2 min 05 s"
     assert prozent(1 / 3) == "33 %"
+
+
+def test_mock_hinweis_in_kopfzeile_und_beim_entwurf(client):
+    anfrage_id = neue_anfrage(client, "Bis wann kann ich mich für das Modul anmelden?")
+
+    seite = client.get(f"/anfragen/{anfrage_id}").get_data(as_text=True)
+
+    assert 'class="mock-zeile' in seite and "regelbasierter Mock" in seite
+    assert seite.count('class="label-simuliert"') == 2   # Kopfzeile und Entwurf

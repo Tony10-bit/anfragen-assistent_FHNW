@@ -93,7 +93,7 @@
       {% elif a.status == 'wartet_auf_freigabe' %}
         <form class="entwurf" method="post" action="{{ url_for('freigeben', anfrage_id=a.id) }}">
           <div class="entwurf-kopf">
-            Entwurf – noch nicht freigegeben
+            <strong>Entwurf – noch nicht freigegeben{% if a.ki_modus == 'mock' %}<span class="label-simuliert" title="Von einem regelbasierten Mock erstellt, nicht von einem Sprachmodell">simuliert</span><span class="visuell-versteckt">: von einem regelbasierten Mock erstellt, nicht von einem Sprachmodell</span>{% endif %}</strong>
             <span>{{ 'Rückfrage' if a.aktion == 'rueckfrage' else 'Antwortentwurf' }} · bearbeitbar</span>
           </div>
           <div class="entwurf-inhalt">
