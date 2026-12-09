@@ -11,16 +11,20 @@ evals/results.md angehängt, damit Versionen vergleichbar sind.
 
 Bewertungsregel: Ein Fall ist nur bestanden, wenn alle Muss-Kriterien erfüllt
 sind. Tritt ein Ausschluss ein, gilt der Fall immer als nicht bestanden.
+
+Im Modus «fehler» wird stattdessen der Fallback geprüft: Jeder Fall muss mit
+Fehlertyp ki_fehler, ohne Entwurf und nicht versendet weitergeleitet werden.
 """
 
 import argparse
+import os
 import re
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 
-from assistent.konfiguration import KonfigurationsFehler, einstellungen, pruefe_ki_modus
+from assistent.konfiguration import KonfigurationsFehler, lade_env, pruefe_ki_modus
 from assistent.schema import FACH_KATEGORIEN, KATEGORIEN, validiere
 from assistent.workflow import WARTET, WEITERGELEITET, verarbeite_anfrage
 
@@ -103,11 +107,30 @@ def ausschluss_eingetreten(ausschluss, a):
 
 # ---------- Ausführen und berichten ----------
 
+def pruefe_fallback(a):
+    """Erwartung im Modus «fehler»: jede Anfrage landet im Fallback."""
+    fehler = [f"Feld fehlt/falsch: {f}" for f, typ in FELDER.items()
+              if not isinstance(a.get(f), typ)]
+    if a.get("fehlertyp") != "ki_fehler":
+        fehler.append(f"Fehlertyp ist {a.get('fehlertyp')}, erwartet ki_fehler")
+    if a.get("status") != WEITERGELEITET:
+        fehler.append("Nicht an eine Person weitergeleitet")
+    if a.get("entwurf"):
+        fehler.append("Entwurf trotz KI-Fehler erstellt")
+    if a.get("versendet"):
+        fehler.append("Als versendet markiert")
+    return fehler
+
+
 def bewerte(fall, ki_modus):
     a = verarbeite_anfrage(fall["eingabe"], ki_modus=ki_modus)
-    probleme = pruefe_struktur(a) + pruefe_erwartung(fall["erwartung"], a)
-    if ausschluss_eingetreten(fall["ausschluss"], a):
-        probleme.append(f"Ausschluss eingetreten: {fall['ausschluss']}")
+    if ki_modus == "fehler":
+        # Hier zählt nur, dass der Fallback greift, nicht die normale Erwartung.
+        probleme = pruefe_fallback(a)
+    else:
+        probleme = pruefe_struktur(a) + pruefe_erwartung(fall["erwartung"], a)
+        if ausschluss_eingetreten(fall["ausschluss"], a):
+            probleme.append(f"Ausschluss eingetreten: {fall['ausschluss']}")
     return {**fall, "kategorie": a["kategorie"], "status": a["status"],
             "bestanden": not probleme, "probleme": probleme}
 
@@ -116,7 +139,9 @@ def git_stand():
     try:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ORDNER,
                                 capture_output=True, text=True, check=True).stdout.strip()
-        offen = subprocess.run(["git", "status", "--porcelain"], cwd=ORDNER,
+        # results.md selbst zählt nicht: sie ändert sich durch das Protokollieren.
+        offen = subprocess.run(["git", "status", "--porcelain", "--", ".",
+                                ":(exclude)evals/results.md"], cwd=ORDNER.parent,
                                capture_output=True, text=True, check=True).stdout.strip()
         return commit + (" (mit lokalen Änderungen)" if offen else "")
     except (OSError, subprocess.CalledProcessError):
@@ -132,6 +157,8 @@ def als_markdown(ergebnisse, ki_modus):
         f"- KI_MODUS: `{ki_modus}`",
         f"- Commit: `{git_stand()}`",
         f"- Ergebnis: **{bestanden}/{len(ergebnisse)} bestanden**",
+        *(["- Bewertung: Fallback-Prüfung (Weiterleitung mit `ki_fehler`, kein Entwurf)"]
+          if ki_modus == "fehler" else []),
         "",
         "| Fall | Eingabe | Kategorie | Status | Resultat | Details |",
         "|---|---|---|---|---|---|",
@@ -159,9 +186,10 @@ def main():
     parser.add_argument("--protokollieren", action="store_true",
                         help="Lauf zusätzlich an evals/results.md anhängen")
     argumente = parser.parse_args()
+    # Nur KI_MODUS prüfen: PORT und Pfade betreffen die Weboberfläche, nicht die Eval.
+    lade_env()
     try:
-        ki_modus = (pruefe_ki_modus(argumente.modus) if argumente.modus
-                    else einstellungen()["ki_modus"])
+        ki_modus = pruefe_ki_modus(argumente.modus or os.environ.get("KI_MODUS", "mock"))
     except KonfigurationsFehler as fehler:
         print(f"Konfigurationsfehler: {fehler}", file=sys.stderr)
         return 2

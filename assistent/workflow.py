@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime
 
 from . import ki
-from .konfiguration import KonfigurationsFehler
+from .fehler import KonfigurationsFehler
 from .schema import (AKTION_ENTWURF, AKTION_RUECKFRAGE, AKTION_WEITERLEITUNG,
                      validiere)
 
@@ -21,6 +21,14 @@ WARTET = "wartet_auf_freigabe"
 FREIGEGEBEN = "freigegeben"
 VERWORFEN = "verworfen"
 WEITERGELEITET = "weitergeleitet"
+
+
+# Begründung im Fallback, je nach Fehlertyp.
+FALLBACK_BEGRUENDUNG = {
+    "ki_fehler": "Fallback: KI-Schritt ist fehlgeschlagen",
+    "schema_ungueltig": "Fallback: KI-Schritt lieferte kein gültiges Ergebnis",
+    "konfiguration": "Fallback: KI_MODUS ist falsch konfiguriert, KI-Schritt nicht ausgeführt",
+}
 
 
 class EingabeFehler(ValueError):
@@ -61,7 +69,7 @@ def verarbeite_anfrage(text, ki_modus="mock"):
 
     if fehlertyp:                                         # Fallback
         ausgabe = {"kategorie": None, "aktion": AKTION_WEITERLEITUNG, "entwurf": "",
-                   "begruendung": "Fallback: KI-Schritt lieferte kein gültiges Ergebnis"}
+                   "begruendung": FALLBACK_BEGRUENDUNG[fehlertyp]}
 
     status = WEITERGELEITET if ausgabe["aktion"] == AKTION_WEITERLEITUNG else WARTET
 

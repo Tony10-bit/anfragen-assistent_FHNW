@@ -12,7 +12,7 @@ weitere Funktion und trägt sie in `ANBIETER` ein. Der Rest des Systems
 
 import re
 
-from .konfiguration import KonfigurationsFehler
+from .fehler import KonfigurationsFehler
 from .schema import AKTION_ENTWURF, AKTION_RUECKFRAGE, AKTION_WEITERLEITUNG
 
 
