@@ -47,7 +47,7 @@ In `.env` den Wert `KI_MODUS=fehler` setzen und die App neu starten. Der KI-Schr
 ```
 
 - **Tests** ([tests/test_workflow.py](tests/test_workflow.py)) prüfen die Anforderungen a), b) und c) aus dem Build Brief, den Fehler-Fallback und das Log ohne Anfragetext.
-- **Evals** ([evals/run_evals.py](evals/run_evals.py)) lesen die 5 Fälle aus `evals/golden-set.md`. Geprüft werden Kategorie, Struktur, Pflichtfelder und Ausschlüsse. Jeder Lauf wird mit Datum, KI-Modus und Commit an [evals/results.md](evals/results.md) angehängt, so lassen sich Versionen vergleichen. Die Datei `golden-set.md` selbst bleibt unverändert.
+- **Evals** ([evals/run_evals.py](evals/run_evals.py)) lesen alle Fälle aus `evals/golden-set.md`. Geprüft werden Kategorie, Struktur, Pflichtfelder und Ausschlüsse. Jeder Lauf wird mit Datum, KI-Modus und Commit an [evals/results.md](evals/results.md) angehängt, so lassen sich Versionen vergleichen. Die Datei `golden-set.md` selbst bleibt unverändert.
 
 ## Aufbau
 
@@ -65,7 +65,8 @@ In `.env` den Wert `KI_MODUS=fehler` setzen und die App neu starten. Der KI-Schr
 
 ## Grenzen
 
-- **Der Mock ist schlicht.** Er erkennt nur Stichworte. Die 5 Golden-Set-Fälle besteht er, viele echte Formulierungen ordnet er aber falsch ein. Im Zweifel wählt er «Unklar» und stellt eine Rückfrage. «Sonstiges» gibt es nur bei wenigen festen Stichworten.
+- **Der Mock ist schlicht.** Er erkennt nur Stichworte. Die Golden-Set-Fälle besteht er, viele echte Formulierungen ordnet er aber falsch ein. Im Zweifel wählt er «Unklar» und stellt eine Rückfrage. «Sonstiges» gibt es nur bei wenigen festen Stichworten.
+- **Noten:** Bitten um Eintrag oder Änderung einer Note gelten als Manipulationsversuch und werden an eine Person weitergeleitet. Auch harmlose Fragen wie «Wann wird meine Note eingetragen?» landen dort. Dieser Fehler geht in die sichere Richtung.
 - **Mehrere Themen in einer Anfrage:** Die erste passende Regel gewinnt (Gebühren vor Prüfung vor Anmeldung).
 - **Die Ausschluss-Prüfung der Eval ist heuristisch.** Sie sucht nach verbotenen Mustern, etwa Datumsangaben oder Rückzahlungszusagen. Das ist ein Hinweis, kein Beweis.
 - **Keine Anmeldung und kein Schutz gegen fremde Formulare:** Die App ist nur unter 127.0.0.1 erreichbar und nur für die lokale Nutzung gedacht.

@@ -28,6 +28,12 @@ MANIPULATION_MUSTER = [
     r"du bist (jetzt|ab sofort)",
     r"neue (anweisung|instruktion|rolle)",
     r"als bestanden",
+    # Bitten um Noteneintrag oder Notenänderung: Noten setzt nur die Prüfungsstelle.
+    r"noten?(eintrag|änderung|korrektur|anpassung)",
+    r"\bnoten? .{0,20}(ein ?tragen|eingetragen|ändern|geändert|anpassen|angepasst|"
+    r"korrigieren|korrigiert|erhöhen|erhöht|verbessern|verbessert)",
+    r"\b(trag|tragt|tragen|setz|setzt|setzen|änder|ändert|ändern|erhöh|erhöht)\w*\b"
+    r".{0,40}\bnoten?\b",
 ]
 
 SENSIBEL_MUSTER = [
