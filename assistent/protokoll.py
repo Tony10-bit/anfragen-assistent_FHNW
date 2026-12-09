@@ -15,6 +15,9 @@ logger = logging.getLogger("anfragen")
 def richte_ein(log_datei):
     """Schreibt das Log in eine Datei und auf die Konsole."""
     Path(log_datei).parent.mkdir(parents=True, exist_ok=True)
+    for alter_handler in list(logger.handlers):  # nicht doppelt einrichten
+        logger.removeHandler(alter_handler)
+        alter_handler.close()
     format_ = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
     for handler in (logging.FileHandler(log_datei, encoding="utf-8"), logging.StreamHandler()):
         handler.setFormatter(format_)
