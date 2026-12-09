@@ -33,7 +33,6 @@
 
   <main>
     <div class="seite">
-      {% if fehler %}<div class="meldung fehler" role="alert">{{ fehler }}</div>{% endif %}
       {% block inhalt %}{% endblock %}
     </div>
   </main>
@@ -41,5 +40,6 @@
   <footer class="fuss">
     <div class="seite">Übungsprojekt · fiktive Daten · kein offizielles FHNW-Tool</div>
   </footer>
+  {% block skripte %}{% endblock %}
 </body>
 </html>

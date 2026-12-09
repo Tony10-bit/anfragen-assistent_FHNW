@@ -144,3 +144,24 @@ def test_freigabe_mit_aenderung_und_log_ohne_neue_felder(client, tmp_path):
     log = (tmp_path / "anfragen.log").read_text(encoding="utf-8")
     assert "Angepasster Text" not in log
     assert "geaendert" not in log and "geoeffnet" not in log
+
+
+def test_arbeitsplatz_zeigt_tabs_beispiele_und_kennzahlen(client):
+    neue_anfrage(client, "Mir geht es nicht gut, ich schaffe die Prüfung nicht.")
+
+    seite = client.get("/?tab=weitergeleitet").get_data(as_text=True)
+
+    assert 'aria-current="page"' in seite and "Weitergeleitet" in seite
+    assert seite.count('class="chip"') == 6          # alle Golden-Set-Fälle als Beispiele
+    assert "Anteil weitergeleitet" in seite and "100 %" in seite
+    assert "Schnell durchgewinkt" in seite
+
+
+def test_dauer_und_prozent_formatierung():
+    from app import dauer, prozent
+
+    assert dauer(None) == "–" and prozent(None) == "–"
+    assert dauer(4.25) == "4,2 s"
+    assert dauer(42) == "42 s"
+    assert dauer(125) == "2 min 05 s"
+    assert prozent(1 / 3) == "33 %"
