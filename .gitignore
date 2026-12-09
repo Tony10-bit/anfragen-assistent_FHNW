@@ -1,0 +1,17 @@
+# Operating system
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
